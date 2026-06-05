@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElectricVR — Aprendizaje Inmersivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --negro: #0a0a0f;
+    --azul-elec: #00e5ff;
+    --amarillo: #ffe500;
+    --blanco: #f0f0f0;
+    --gris: #1a1a2e;
+    --gris2: #16213e;
+    --acento: #ff4d6d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--negro);
+    color: var(--blanco);
+    font-family: 'Space Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,229,255,0.15);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.2rem;
+    color: var(--azul-elec);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--amarillo); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    color: rgba(240,240,240,0.7); text-decoration: none;
+    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--azul-elec); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 4rem 4rem;
+    position: relative; overflow: hidden;
+  }
+
+  /* grid de fondo */
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove { to { background-position: 0 60px; } }
+
+  /* glow de fondo */
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,229,255,0.12) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.3);
+    padding: 0.4rem 1rem; border-radius: 2px;
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--azul-elec); margin-bottom: 2rem;
+    width: fit-content; position: relative; z-index: 1;
+  }
+  .hero-badge::before {
+    content: ''; width: 6px; height: 6px; background: var(--azul-elec);
+    border-radius: 50%; animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,229,255,0.4); }
+    50% { opacity: 0.5; box-shadow: 0 0 0 6px rgba(0,229,255,0); }
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    line-height: 1;
+    position: relative; z-index: 1;
+    margin-bottom: 1.5rem;
+    max-width: 900px;
+  }
+  .hero-title .line-accent { color: var(--azul-elec); }
+  .hero-title .line-yellow { color: var(--amarillo); }
+
+  .hero-sub {
+    font-size: 0.9rem; line-height: 1.8;
+    color: rgba(240,240,240,0.6);
+    max-width: 580px;
+    position: relative; z-index: 1;
+    margin-bottom: 3rem;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    position: relative; z-index: 1;
+  }
+  .btn-primary {
+    background: var(--azul-elec); color: var(--negro);
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 0.85rem; letter-spacing: 0.05em;
+    padding: 0.9rem 2.2rem; border: none; cursor: pointer;
+    text-decoration: none; display: inline-block;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 30px rgba(0,229,255,0.4);
+  }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid rgba(240,240,240,0.3);
+    color: var(--blanco);
+    font-family: 'Syne', sans-serif; font-weight: 600;
+    font-size: 0.85rem; letter-spacing: 0.05em;
+    padding: 0.9rem 2.2rem; cursor: pointer;
+    text-decoration: none; display: inline-block;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--azul-elec); color: var(--azul-elec); }
+
+  .hero-stats {
+    display: flex; gap: 4rem; margin-top: 5rem;
+    position: relative; z-index: 1;
+    padding-top: 3rem;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 2.2rem; color: var(--azul-elec);
+  }
+  .stat-label {
+    font-size: 0.7rem; color: rgba(240,240,240,0.5);
+    letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.2rem;
+  }
+
+  /* SECTION BASE */
+  section { padding: 7rem 4rem; }
+  .section-tag {
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--azul-elec); margin-bottom: 1rem; display: block;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem); line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  /* PROBLEMA */
+  .problema {
+    background: var(--gris);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center;
+  }
+  .problema-visual {
+    position: relative;
+    background: rgba(0,229,255,0.03);
+    border: 1px solid rgba(0,229,255,0.15);
+    padding: 2.5rem;
+  }
+  .problema-visual::before {
+    content: '⚡'; position: absolute; top: -20px; left: 20px;
+    font-size: 2.5rem;
+    background: var(--gris); padding: 0 0.5rem;
+  }
+  .pain-list { list-style: none; display: flex; flex-direction: column; gap: 1.2rem; margin-top: 1rem; }
+  .pain-list li {
+    display: flex; gap: 1rem; align-items: flex-start;
+    font-size: 0.85rem; line-height: 1.6; color: rgba(240,240,240,0.75);
+  }
+  .pain-list li::before {
+    content: '//'; color: var(--acento); font-weight: 700; flex-shrink: 0;
+  }
+  .problema-text p {
+    font-size: 0.9rem; line-height: 1.9; color: rgba(240,240,240,0.65);
+    margin-top: 1rem;
+  }
+
+  /* OBJETIVOS */
+  .objetivos { background: var(--negro); }
+  .objetivos-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px;
+    margin-top: 4rem;
+    background: rgba(0,229,255,0.1);
+    border: 1px solid rgba(0,229,255,0.1);
+  }
+  .obj-card {
+    background: var(--negro);
+    padding: 2.5rem;
+    position: relative; overflow: hidden;
+    transition: background 0.3s;
+  }
+  .obj-card:hover { background: rgba(0,229,255,0.04); }
+  .obj-card::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 2px; background: var(--azul-elec);
+    transition: width 0.4s;
+  }
+  .obj-card:hover::after { width: 100%; }
+  .obj-num {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 3.5rem; color: rgba(0,229,255,0.1);
+    line-height: 1; margin-bottom: 1rem;
+  }
+  .obj-title {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1rem; margin-bottom: 0.8rem; color: var(--blanco);
+  }
+  .obj-desc { font-size: 0.8rem; line-height: 1.7; color: rgba(240,240,240,0.55); }
+
+  /* METODOLOGÍA */
+  .metodologia { background: var(--gris2); }
+  .meto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 4rem; }
+  .meto-card {
+    border-left: 2px solid var(--azul-elec);
+    padding-left: 1.5rem;
+  }
+  .meto-card-title {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 0.95rem; color: var(--azul-elec); margin-bottom: 0.5rem;
+  }
+  .meto-card-text { font-size: 0.82rem; color: rgba(240,240,240,0.6); line-height: 1.7; }
+
+  /* VARIABLES */
+  .variables { background: var(--negro); }
+  .vars-container { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 4rem; }
+  .var-block {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 2.5rem;
+  }
+  .var-block-title {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1.1rem; margin-bottom: 0.3rem;
+  }
+  .var-block-type {
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(240,240,240,0.4); margin-bottom: 1.8rem;
+  }
+  .var-block.independiente .var-block-title { color: var(--azul-elec); }
+  .var-block.dependiente .var-block-title { color: var(--amarillo); }
+  .dim-tag {
+    display: inline-block;
+    padding: 0.35rem 0.8rem; margin: 0.25rem;
+    font-size: 0.72rem; letter-spacing: 0.05em;
+  }
+  .independiente .dim-tag { background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.25); color: var(--azul-elec); }
+  .dependiente .dim-tag { background: rgba(255,229,0,0.08); border: 1px solid rgba(255,229,0,0.25); color: var(--amarillo); }
+
+  /* PROTOTIPO */
+  .prototipo {
+    background: var(--gris);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+  }
+  .proto-img-wrap {
+    position: relative;
+  }
+  .proto-img-wrap img {
+    width: 100%; display: block;
+    border: 1px solid rgba(0,229,255,0.2);
+    filter: brightness(0.95) contrast(1.05);
+  }
+  .proto-img-wrap::before {
+    content: 'PROTOTIPO — UNITY 2022.3 LTS';
+    position: absolute; top: -12px; left: 20px;
+    background: var(--gris); padding: 0 0.8rem;
+    font-size: 0.65rem; letter-spacing: 0.15em;
+    color: var(--azul-elec); z-index: 2;
+  }
+  .proto-features { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2.5rem; }
+  .proto-feature {
+    display: flex; gap: 1rem; align-items: flex-start;
+  }
+  .feat-icon {
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: rgba(0,229,255,0.08); border: 1px solid rgba(0,229,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .feat-title {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 0.9rem; margin-bottom: 0.3rem;
+  }
+  .feat-desc { font-size: 0.78rem; color: rgba(240,240,240,0.55); line-height: 1.6; }
+
+  /* HIPÓTESIS */
+  .hipotesis { background: var(--negro); }
+  .hipo-main {
+    margin-top: 3rem;
+    background: rgba(0,229,255,0.04); border: 1px solid rgba(0,229,255,0.2);
+    padding: 2.5rem 3rem;
+    font-family: 'Syne', sans-serif; font-size: 1.1rem; line-height: 1.6;
+    color: var(--blanco); position: relative;
+  }
+  .hipo-main::before {
+    content: 'H₀'; position: absolute; top: -18px; left: 30px;
+    background: var(--azul-elec); color: var(--negro);
+    font-weight: 800; font-size: 0.85rem;
+    padding: 0.2rem 0.8rem;
+  }
+  .hipo-especificas {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2rem;
+  }
+  .hipo-card {
+    padding: 1.5rem; border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.02);
+  }
+  .hipo-card-num {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    color: var(--amarillo); font-size: 0.75rem;
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.7rem;
+  }
+  .hipo-card p { font-size: 0.8rem; line-height: 1.7; color: rgba(240,240,240,0.6); }
+
+  /* EQUIPO */
+  .equipo { background: var(--gris); }
+  .equipo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; margin-top: 3rem; background: rgba(255,255,255,0.05); }
+  .miembro {
+    background: var(--gris); padding: 2rem 1.5rem; text-align: center;
+    transition: background 0.3s;
+  }
+  .miembro:hover { background: rgba(0,229,255,0.05); }
+  .miembro-avatar {
+    width: 60px; height: 60px;
+    background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.25);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    color: var(--azul-elec); font-size: 1.1rem;
+    margin: 0 auto 1rem;
+  }
+  .miembro-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.82rem; line-height: 1.3; }
+  .miembro-role { font-size: 0.68rem; color: rgba(240,240,240,0.4); margin-top: 0.3rem; letter-spacing: 0.05em; }
+  .asesor-block {
+    grid-column: 1 / -1;
+    background: rgba(255,229,0,0.04);
+    border-top: 1px solid rgba(255,229,0,0.15);
+    padding: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 1.5rem;
+  }
+  .asesor-label { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--amarillo); }
+  .asesor-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; }
+
+  /* FOOTER */
+  footer {
+    background: var(--negro);
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding: 3rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-brand {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1.1rem; color: var(--azul-elec);
+  }
+  .footer-brand span { color: var(--amarillo); }
+  .footer-info { font-size: 0.72rem; color: rgba(240,240,240,0.35); line-height: 1.8; }
+  .footer-ucv { font-size: 0.72rem; color: rgba(240,240,240,0.35); text-align: right; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 1.5rem; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    .problema, .prototipo { grid-template-columns: 1fr; gap: 3rem; }
+    .objetivos-grid { grid-template-columns: 1fr; }
+    .meto-grid { grid-template-columns: 1fr; }
+    .vars-container { grid-template-columns: 1fr; }
+    .hipo-especificas { grid-template-columns: 1fr; }
+    .equipo-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-stats { flex-wrap: wrap; gap: 2rem; }
+    footer { flex-direction: column; text-align: center; }
+    .footer-ucv { text-align: center; }
+  }
+
+  /* SCROLL FADE IN */
+  .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.6s, transform 0.6s; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Electric<span>VR</span></a>
+  <ul class="nav-links">
+    <li><a href="#problema">Problema</a></li>
+    <li><a href="#objetivos">Objetivos</a></li>
+    <li><a href="#prototipo">Prototipo</a></li>
+    <li><a href="#equipo">Equipo</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">Universidad César Vallejo · Lima Norte · 2026</div>
+  <h1 class="hero-title">
+    Aprendizaje de<br>
+    <span class="line-accent">Instalaciones</span><br>
+    <span class="line-yellow">Eléctricas</span><br>
+    en Realidad Virtual
+  </h1>
+  <p class="hero-sub">
+    Un videojuego inmersivo para que estudiantes del IV ciclo de Ingeniería Mecánica Eléctrica practiquen instalaciones eléctricas de forma segura, interactiva y efectiva.
+  </p>
+  <div class="hero-ctas">
+    <a href="#prototipo" class="btn-primary">Ver Prototipo</a>
+    <a href="#objetivos" class="btn-secondary">Conocer más</a>
+  </div>
+  <div class="hero-stats">
+    <div>
+      <div class="stat-num">57</div>
+      <div class="stat-label">Estudiantes muestra</div>
+    </div>
+    <div>
+      <div class="stat-num">3</div>
+      <div class="stat-label">Objetivos específicos</div>
+    </div>
+    <div>
+      <div class="stat-num">ODS 4</div>
+      <div class="stat-label">Educación de calidad</div>
+    </div>
+    <div>
+      <div class="stat-num">ODS 9</div>
+      <div class="stat-label">Innovación e industria</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section class="problema fade-up" id="problema">
+  <div class="problema-text">
+    <span class="section-tag">// 01 — Introducción</span>
+    <h2 class="section-title">El problema del aprendizaje práctico eléctrico</h2>
+    <p>Las prácticas de instalaciones eléctricas en entornos universitarios presentan barreras críticas que limitan la formación técnica de los futuros ingenieros.</p>
+    <p style="margin-top:1rem">La realidad virtual emerge como solución: permite simular escenarios eléctricos de forma segura, interactiva y sin riesgos físicos, alineándose con las teorías de Kolb (aprendizaje experiencial) y Ausubel (aprendizaje significativo).</p>
+  </div>
+  <div class="problema-visual fade-up">
+    <ul class="pain-list">
+      <li>Riesgo eléctrico real en las prácticas presenciales con equipos energizados</li>
+      <li>Falta de laboratorios equipados y espacios físicos adecuados en la sede</li>
+      <li>Escasez de materiales e insumos para prácticas individuales</li>
+      <li>Dificultad para repetir procedimientos y corregir errores en tiempo real</li>
+      <li>Limitada exposición a escenarios de falla y situaciones de emergencia</li>
+    </ul>
+  </div>
+</section>
+
+<!-- OBJETIVOS -->
+<section class="objetivos fade-up" id="objetivos">
+  <span class="section-tag">// 02 — Objetivos</span>
+  <h2 class="section-title">¿Qué buscamos lograr?</h2>
+  <div class="objetivos-grid">
+    <div class="obj-card">
+      <div class="obj-num">00</div>
+      <div class="obj-title">Objetivo General</div>
+      <p class="obj-desc">Desarrollar un videojuego inmersivo basado en realidad virtual para el aprendizaje de instalaciones eléctricas en estudiantes del IV ciclo de IME de la UCV, sede Lima Norte, 2026.</p>
+    </div>
+    <div class="obj-card">
+      <div class="obj-num">01</div>
+      <div class="obj-title">Escenarios Seguros</div>
+      <p class="obj-desc">Diseñar entornos virtuales que permitan realizar prácticas de instalaciones eléctricas de manera segura, ante la falta de laboratorios y materiales físicos.</p>
+    </div>
+    <div class="obj-card">
+      <div class="obj-num">02</div>
+      <div class="obj-title">Entornos Interactivos</div>
+      <p class="obj-desc">Desarrollar entornos virtuales interactivos para mejorar la comprensión de herramientas y componentes eléctricos mediante la exploración práctica.</p>
+    </div>
+    <div class="obj-card" style="grid-column: 2 / 4">
+      <div class="obj-num">03</div>
+      <div class="obj-title">Simulación de Procedimientos</div>
+      <p class="obj-desc">Implementar simulaciones de procedimientos eléctricos que fortalezcan la percepción de seguridad durante las prácticas y preparen al estudiante para situaciones reales.</p>
+    </div>
+  </div>
+</section>
+
+<!-- METODOLOGÍA -->
+<section class="metodologia fade-up" id="metodologia">
+  <span class="section-tag">// 03 — Metodología</span>
+  <h2 class="section-title">Diseño de investigación</h2>
+  <div class="meto-grid">
+    <div class="meto-card">
+      <div class="meto-card-title">Tipo: Aplicada</div>
+      <p class="meto-card-text">Busca resolver un problema real mediante el desarrollo de un videojuego inmersivo basado en realidad virtual.</p>
+    </div>
+    <div class="meto-card">
+      <div class="meto-card-title">Enfoque: Cuantitativo</div>
+      <p class="meto-card-text">Se recopilan datos mediante encuestas estructuradas para analizar estadísticamente los resultados del uso de la RV.</p>
+    </div>
+    <div class="meto-card">
+      <div class="meto-card-title">Diseño: No Experimental</div>
+      <p class="meto-card-text">No se manipularán las variables durante el estudio; se observa el fenómeno en su entorno natural.</p>
+    </div>
+    <div class="meto-card">
+      <div class="meto-card-title">Corte: Transversal</div>
+      <p class="meto-card-text">La información se recolecta en un solo momento temporal, describiendo el estado actual del aprendizaje con RV.</p>
+    </div>
+    <div class="meto-card">
+      <div class="meto-card-title">Muestra: 57 Estudiantes</div>
+      <p class="meto-card-text">No probabilístico por conveniencia. Todos los estudiantes del IV ciclo de IME disponibles que aceptaron participar voluntariamente.</p>
+    </div>
+    <div class="meto-card">
+      <div class="meto-card-title">Instrumento: Escala Likert</div>
+      <p class="meto-card-text">Cuestionario estructurado de 5 niveles. Prueba de normalidad: Kolmogorov-Smirnov (n &gt; 50). Análisis estadístico descriptivo e inferencial.</p>
+    </div>
+  </div>
+</section>
+
+<!-- VARIABLES -->
+<section class="variables fade-up" id="variables">
+  <span class="section-tag">// 04 — Variables</span>
+  <h2 class="section-title">Operacionalización de variables</h2>
+  <div class="vars-container">
+    <div class="var-block independiente">
+      <div class="var-block-title">Realidad Virtual</div>
+      <div class="var-block-type">Variable Independiente</div>
+      <div>
+        <span class="dim-tag">Interacción virtual</span>
+        <span class="dim-tag">Simulación de procedimientos eléctricos</span>
+        <span class="dim-tag">Experiencia inmersiva</span>
+      </div>
+    </div>
+    <div class="var-block dependiente">
+      <div class="var-block-title">Aprendizaje</div>
+      <div class="var-block-type">Variable Dependiente</div>
+      <div>
+        <span class="dim-tag">Comprensión técnica</span>
+        <span class="dim-tag">Percepción de seguridad</span>
+        <span class="dim-tag">Motivación</span>
+        <span class="dim-tag">Utilidad percibida</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROTOTIPO -->
+<section class="prototipo fade-up" id="prototipo">
+  <div class="proto-img-wrap">
+    <!-- Placeholder visual del prototipo -->
+    <div style="
+      aspect-ratio: 16/10;
+      background: #0d1117;
+      border: 1px solid rgba(0,229,255,0.2);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1rem; padding: 2rem; text-align: center;
+    ">
+      <div style="font-size: 3rem;">⚡</div>
+      <div style="font-family:'Syne',sans-serif; font-weight:800; font-size:1.1rem; color: var(--azul-elec);">PROTOTIPO — INSTALACIONES ELÉCTRICAS</div>
+      <div style="font-size:0.75rem; color:rgba(240,240,240,0.5);">Desarrollado en Unity 2022.3 LTS · PC (Windows)</div>
+      <div style="
+        display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:1rem; width:100%;
+      ">
+        <div style="background:rgba(0,229,255,0.06); border:1px solid rgba(0,229,255,0.15); padding:0.8rem; font-size:0.72rem; color:rgba(240,240,240,0.6);">✓ Conectar alimentación principal</div>
+        <div style="background:rgba(0,229,255,0.06); border:1px solid rgba(0,229,255,0.15); padding:0.8rem; font-size:0.72rem; color:rgba(240,240,240,0.6);">✓ Conectar tablero de distribución</div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); padding:0.8rem; font-size:0.72rem; color:rgba(240,240,240,0.35);">○ Conectar cargas</div>
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); padding:0.8rem; font-size:0.72rem; color:rgba(240,240,240,0.35);">○ Probar el sistema</div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <span class="section-tag">// 05 — Prototipo</span>
+    <h2 class="section-title">El videojuego educativo en acción</h2>
+    <p style="font-size:0.85rem; color:rgba(240,240,240,0.6); line-height:1.8; margin-top:1rem; margin-bottom:2rem;">
+      El prototipo recrea un cuarto de instalaciones eléctricas realista donde el estudiante realiza conexiones guiadas por un diagrama unifilar interactivo, usando herramientas virtuales.
+    </p>
+    <div class="proto-features">
+      <div class="proto-feature">
+        <div class="feat-icon">🔌</div>
+        <div>
+          <div class="feat-title">Minijuego de conexión</div>
+          <p class="feat-desc">Selecciona el cable correcto (L/N) y conéctalo al punto indicado en el tablero de distribución, con feedback inmediato.</p>
+        </div>
+      </div>
+      <div class="proto-feature">
+        <div class="feat-icon">📋</div>
+        <div>
+          <div class="feat-title">Diagrama unifilar interactivo</div>
+          <p class="feat-desc">Visualiza el esquema eléctrico completo: alimentación 220V, interruptor general, iluminación, tomacorrientes y motor.</p>
+        </div>
+      </div>
+      <div class="proto-feature">
+        <div class="feat-icon">🔧</div>
+        <div>
+          <div class="feat-title">Herramientas virtuales</div>
+          <p class="feat-desc">Destornillador, alicate, cable, multímetro y cinta aislante disponibles para cada procedimiento del manual.</p>
+        </div>
+      </div>
+      <div class="proto-feature">
+        <div class="feat-icon">✅</div>
+        <div>
+          <div class="feat-title">Prueba del sistema</div>
+          <p class="feat-desc">Al completar las conexiones, el estudiante activa el interruptor general y verifica que el sistema funcione correctamente.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HIPÓTESIS -->
+<section class="hipotesis fade-up" id="hipotesis">
+  <span class="section-tag">// 06 — Hipótesis</span>
+  <h2 class="section-title">Formulación de hipótesis</h2>
+  <div class="hipo-main">
+    Existe relación significativa entre la realidad virtual y el aprendizaje de instalaciones eléctricas en estudiantes del IV ciclo de Ingeniería Mecánica Eléctrica de la UCV, sede Lima Norte, 2026.
+  </div>
+  <div class="hipo-especificas">
+    <div class="hipo-card">
+      <div class="hipo-card-num">H₁ — Específica</div>
+      <p>Existe relación entre la <strong style="color:var(--azul-elec)">interacción virtual</strong> y la comprensión de herramientas y componentes eléctricos.</p>
+    </div>
+    <div class="hipo-card">
+      <div class="hipo-card-num">H₂ — Específica</div>
+      <p>Existe relación entre la <strong style="color:var(--azul-elec)">simulación de procedimientos</strong> y la percepción de seguridad durante las prácticas.</p>
+    </div>
+    <div class="hipo-card">
+      <div class="hipo-card-num">H₃ — Específica</div>
+      <p>Existe relación entre la <strong style="color:var(--azul-elec)">experiencia inmersiva</strong> y la motivación en el aprendizaje de instalaciones eléctricas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- EQUIPO -->
+<section class="equipo fade-up" id="equipo">
+  <span class="section-tag">// 07 — Equipo</span>
+  <h2 class="section-title">Investigadores</h2>
+  <div class="equipo-grid">
+    <div class="miembro">
+      <div class="miembro-avatar">CL</div>
+      <div class="miembro-name">Castillo Laveriano<br>Angela Stephanie</div>
+      <div class="miembro-role">Investigadora</div>
+    </div>
+    <div class="miembro">
+      <div class="miembro-avatar">FC</div>
+      <div class="miembro-name">Colonia Soto<br>Francesco Daniel</div>
+      <div class="miembro-role">Investigador</div>
+    </div>
+    <div class="miembro">
+      <div class="miembro-avatar">RJ</div>
+      <div class="miembro-name">Jara Ortiz<br>Renzo Alessandro</div>
+      <div class="miembro-role">Investigador</div>
+    </div>
+    <div class="miembro">
+      <div class="miembro-avatar">AR</div>
+      <div class="miembro-name">Ricaldi Vasco<br>Alexander Junior</div>
+      <div class="miembro-role">Investigador</div>
+    </div>
+    <div class="miembro">
+      <div class="miembro-avatar">GV</div>
+      <div class="miembro-name">Villoslada Salazar<br>Gerson Eleazar</div>
+      <div class="miembro-role">Investigador</div>
+    </div>
+    <div class="asesor-block">
+      <span class="asesor-label">Asesor</span>
+      <span class="asesor-name">Carlos Enrique Suárez Paucar</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">Electric<span>VR</span></div>
+    <div class="footer-info" style="margin-top:0.5rem">
+      Proyecto de investigación académica · IV Ciclo IME<br>
+      Universidad César Vallejo, Sede Lima Norte, 2026
+    </div>
+  </div>
+  <div class="footer-ucv">
+    <div style="color:rgba(240,240,240,0.5); font-size:0.72rem">Referencias: Kolb (1984) · Ausubel (1968)</div>
+    <div style="color:rgba(240,240,240,0.5); font-size:0.72rem; margin-top:0.3rem">Cáceres Vergara (2021) · Stefan et al. (2024)</div>
+    <div style="color:rgba(0,229,255,0.4); font-size:0.7rem; margin-top:0.5rem">ODS 4 Educación de Calidad · ODS 9 Innovación</div>
+  </div>
+</footer>
+
+<script>
+  // Scroll fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
